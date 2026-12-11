@@ -1,0 +1,17 @@
+{
+  "commands": {
+    "typecheck": "cd frontend && npm run typecheck",
+    "lint": "cd backend && .venv/bin/ruff check app tests --select E,F,I --ignore E501 && cd ../frontend && npm run lint",
+    "test": "cd backend && .venv/bin/python -m pytest -q"
+  },
+  "extra_allowed": [],
+  "model": "",
+  "fallback_models": [],
+  "base_url": "",
+  "size_rule": {
+    "direct_max_files": 2,
+    "direct_max_lines": 60,
+    "delegate_min_files": 3,
+    "delegate_min_lines": 80
+  }
+}

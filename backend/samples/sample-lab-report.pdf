@@ -1,0 +1,32 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 842] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>
+endobj
+4 0 obj
+<< /Length 455 >>
+stream
+BT /F1 12 Tf 50 780 Td 18 TL (RichHealth Pathology - SAMPLE (synthetic data)) Tj T* (Patient: Sam Example   DOB: 1988-04-12) Tj T* (Test               Result   Unit    Reference) Tj T* (Hemoglobin         10.9     g/dL    13.0 - 17.0) Tj T* (White cell count   6.2      x10^9/L 4.0 - 11.0) Tj T* (Fasting glucose    6.4      mmol/L  3.9 - 5.5) Tj T* (LDL cholesterol    3.9      mmol/L  < 3.4) Tj T* (Vitamin D          48       nmol/L  50 - 150) Tj T* ET
+endstream
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Courier >>
+endobj
+xref
+0 6
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000241 00000 n 
+0000000747 00000 n 
+trailer
+<< /Size 6 /Root 1 0 R >>
+startxref
+815
+%%EOF

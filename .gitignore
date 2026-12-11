@@ -1,0 +1,15 @@
+
+# --- rich-plugin ---
+.env
+.env.*
+!.env.example
+.agents/logs/
+.claude/logs/
+.worktrees/
+# --- end rich-plugin ---
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+node_modules/
+.next/
