@@ -29,3 +29,6 @@ Vertex AI: set `USE_VERTEX_AI=true`, `GCP_PROJECT_ID`, `GCP_LOCATION` (no code c
 - Admin passkey: `NEXT_PUBLIC_ADMIN_PASSKEY` (demo only). ID-document upload on registration is not stored.
 - Token-saving (RichPlugin): `.agents/plugins/rich-plugin`; chat sends the last 10 messages + top-3 RAG chunks, capped at 800 output tokens.
 - Tests: `cd backend && .venv/bin/python -m pytest`.
+
+## Credits
+Frontend UI based on [adrianhajdin/healthcare](https://github.com/adrianhajdin/healthcare) (CarePulse) by Adrian Hajdin, modified for RichHealth. Check the original repo for its licence terms before redistributing.
