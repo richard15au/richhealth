@@ -48,6 +48,63 @@ DECLARATIONS = types.Tool(
     ]
 )
 
+OPENAI_TOOLS: list[dict] = [
+    {
+        "type": "function",
+        "function": {
+            "name": "find_doctors",
+            "description": "Search RichHealth doctors by specialty and/or weekday availability.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "specialty": {"type": "string", "description": "e.g. Dermatology, Cardiology, General Practice, Pediatrics"},
+                    "day_of_week": {"type": "string", "description": "Mon, Tue, Wed, Thu, Fri, Sat or Sun"},
+                },
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "get_my_appointments",
+            "description": "List the current patient's upcoming and past appointments.",
+            "parameters": {"type": "object", "properties": {"patient_id": {"type": "integer"}}},
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "book_appointment",
+            "description": "Book an appointment with a doctor at an ISO-8601 datetime.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "patient_id": {"type": "integer"},
+                    "doctor_id": {"type": "integer"},
+                    "datetime_iso": {"type": "string", "description": "e.g. 2026-12-15T10:00:00+11:00"},
+                    "reason": {"type": "string"},
+                },
+                "required": ["doctor_id", "datetime_iso", "reason"],
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "cancel_appointment",
+            "description": "Cancel one of the current patient's appointments.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "appointment_id": {"type": "integer"},
+                    "patient_id": {"type": "integer"},
+                },
+                "required": ["appointment_id"],
+            },
+        },
+    },
+]
+
 
 def _appt(a: Appointment) -> dict:
     return {"appointment_id": a.id, "doctor": a.doctor.full_name, "specialty": a.doctor.specialty,

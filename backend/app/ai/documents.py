@@ -1,11 +1,14 @@
-"""Multimodal lab report / prescription analysis with Gemini structured output."""
+"""Multimodal lab report / prescription analysis (Gemini or external OpenAI-compatible)."""
+import base64
+import json
+import re
 from typing import Literal
 
 from google.genai import types
 from pydantic import BaseModel, Field
 
 from ..config import settings
-from .client import get_client
+from .client import get_client, openai_chat_once, use_openai_compat
 
 
 class LabMetric(BaseModel):
@@ -41,7 +44,36 @@ PROMPT = (
 ALLOWED = {"application/pdf", "image/png", "image/jpeg"}
 
 
+def _extract_pdf_text(data: bytes) -> str:
+    """Lightweight extraction of text literals from simple uncompressed PDFs."""
+    text = data.decode("latin-1", errors="ignore")
+    parts = re.findall(r"\(([^()]{2,})\)\s*Tj", text)
+    return "\n".join(parts) if parts else text[:4000]
+
+
+def _strip_json_fences(raw: str) -> str:
+    s = raw.strip()
+    if s.startswith("```"):
+        s = re.sub(r"^```(?:json)?\s*|\s*```$", "", s, flags=re.I)
+    return s.strip()
+
+
 async def analyze(data: bytes, mime_type: str) -> DocumentAnalysis:
+    if use_openai_compat():
+        schema_hint = json.dumps(DocumentAnalysis.model_json_schema())
+        instruction = f"{PROMPT}\n\nReturn ONLY valid JSON matching this schema:\n{schema_hint}"
+        if mime_type.startswith("image/"):
+            b64 = base64.b64encode(data).decode()
+            user_content: object = [
+                {"type": "text", "text": instruction},
+                {"type": "image_url", "image_url": {"url": f"data:{mime_type};base64,{b64}"}},
+            ]
+        else:
+            extracted = _extract_pdf_text(data)
+            user_content = f"{instruction}\n\nDocument text:\n{extracted}"
+        raw = await openai_chat_once([{"role": "user", "content": user_content}])
+        return DocumentAnalysis.model_validate_json(_strip_json_fences(raw))
+
     res = await get_client().aio.models.generate_content(
         model=settings.gemini_model,
         contents=[types.Part.from_bytes(data=data, mime_type=mime_type), PROMPT],

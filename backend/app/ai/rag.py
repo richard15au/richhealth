@@ -40,7 +40,29 @@ async def ingest(session: AsyncSession, docs_dir: Path = DOCS_DIR) -> int:
     return total
 
 
+def keyword_search(query: str, k: int = 3, docs_dir: Path = DOCS_DIR) -> list[ClinicChunk]:
+    """Zero-cost fallback when pgvector embeddings aren't configured or indexed."""
+    terms = {w for w in re.findall(r"[a-z0-9]{3,}", query.lower())}
+    if not terms:
+        return []
+    scored: list[tuple[int, str, int, str]] = []
+    for path in sorted(docs_dir.glob("*.md")):
+        for i, chunk in enumerate(chunk_markdown(path.read_text())):
+            low = chunk.lower()
+            score = sum(1 for t in terms if t in low)
+            if score:
+                scored.append((score, path.name, i, chunk))
+    scored.sort(key=lambda x: x[0], reverse=True)
+    return [ClinicChunk(source=src, chunk_index=i, content=c) for _, src, i, c in scored[:k]]
+
+
 async def search(session: AsyncSession, query: str, k: int = 4) -> list[ClinicChunk]:
-    [vec] = await embed([query], task_type="RETRIEVAL_QUERY")
-    stmt = select(ClinicChunk).order_by(ClinicChunk.embedding.cosine_distance(vec)).limit(k)
-    return list((await session.execute(stmt)).scalars())
+    try:
+        [vec] = await embed([query], task_type="RETRIEVAL_QUERY")
+        stmt = select(ClinicChunk).order_by(ClinicChunk.embedding.cosine_distance(vec)).limit(k)
+        rows = list((await session.execute(stmt)).scalars())
+        if rows:
+            return rows
+    except Exception:
+        await session.rollback()
+    return keyword_search(query, k=k)
