@@ -8,7 +8,8 @@ cd "$(dirname "$0")/.."
 
 case "${1:-}" in
   typecheck)
-    cd frontend && npm run typecheck
+    (cd frontend && npm run typecheck)
+    (cd mobile && npm run typecheck)
     ;;
   lint)
     (cd backend && .venv/bin/ruff check app tests --select E,F,I --ignore E501)

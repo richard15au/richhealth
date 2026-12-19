@@ -24,6 +24,24 @@ Vertex AI: set `USE_VERTEX_AI=true`, `GCP_PROJECT_ID`, `GCP_LOCATION` (no code c
 | 4 | Lab report / prescription → Pydantic structured output | `ai/documents.py`, `/patients/<id>/documents` (sample: `backend/samples/sample-lab-report.pdf`) |
 | 5 | pgvector RAG with citations; emergency detector; PII scrubbing | `ai/rag.py`, `ai/guardrails.py`, `backend/clinic_docs/` |
 
+## Mobile app & Google Play Store (`mobile/`)
+Expo (React Native + Expo Router) app sharing the same FastAPI backend (`com.richhealth.app`):
+```bash
+cd mobile && cp .env.example .env && npm install
+npx expo start                             # scan QR with Expo Go on Android/iOS
+```
+Build an Android `.aab` for Google Play Store using [EAS Build](https://expo.dev/eas):
+```bash
+npm install -g eas-cli && eas login
+cd mobile
+eas build -p android --profile preview     # installable .apk for phone testing
+eas build -p android --profile production  # Play Store .aab (upload to Google Play Console)
+```
+Before publishing to Google Play:
+- Host `backend/` on HTTPS and set `EXPO_PUBLIC_API_URL` in EAS environment variables.
+- Complete the **Health Apps declaration** and **Privacy Policy URL** in Google Play Console.
+- Keep synthetic data / non-diagnostic disclaimers clear (real patient PHI requires full HIPAA/APP compliance & real auth).
+
 ## Notes
 - Synthetic data only. `.env` is gitignored. Demo has no auth: the chat trusts the `patient_id` in the URL.
 - Admin passkey: `NEXT_PUBLIC_ADMIN_PASSKEY` (demo only). ID-document upload on registration is not stored.
